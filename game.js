@@ -10,7 +10,7 @@ for(let name of ['mid','hit'])for(let j=0;j<4;j++)$(name).insertAdjacentHTML('be
 function message(str,d=4){caption=str;sub.textContent=tr(str);radio(str);captionUntil=time+d}
 function release(){if(document.pointerLockElement)document.exitPointerLock();shooting=aim=false;for(let k in keys)keys[k]=false}
 function show(state){
- mode=state;menu.hidden=['playing','ending'].includes(mode);$hud.hidden=mode!=='playing';$('film').hidden=mode!=='ending';
+ mode=state;updateTouchUI();menu.hidden=['playing','ending'].includes(mode);$hud.hidden=mode!=='playing';$('film').hidden=mode!=='ending';
  $('home').hidden=false;$('settings').hidden=true;
  if(menu.hidden)return;
  release();spoken?.pause();SFX.pause();sub.style.opacity=0;
@@ -30,12 +30,12 @@ function loadLevel(id,cp=0){
 }
 function play(reset=false){
  SFX.start();if(!reset&&mode==="paused"&&time<captionUntil&&spoken&&!spoken.ended)spoken.play().catch(()=>{});if(reset||mode==='menu'||mode==='won'){elapsed=kills=0;loadLevel(0)}else if(mode==='failed')loadLevel(level,checkpoint);
- show('playing');canvas.requestPointerLock()?.catch(()=>message('点击画面锁定鼠标'));started=performance.now()
+ show('playing');if(!touchMode)canvas.requestPointerLock()?.catch(()=>message('点击画面锁定鼠标'));started=performance.now()
 }
 $('options').onclick=()=>{$('settings').hidden=false;$('home').hidden=true};
 $('back').onclick=()=>{$('settings').hidden=true;$('home').hidden=false};
 $('play').onclick=()=>play();$('restart').onclick=()=>play(true);
-document.onpointerlockchange=()=>{if(mode==='playing'&&!document.pointerLockElement)show('paused')};
+document.onpointerlockchange=()=>{if(!touchMode&&mode==='playing'&&!document.pointerLockElement)show('paused')};
 onblur=()=>{if(mode==='playing')show('paused')};
 oncontextmenu=()=>false;
 onmousemove=e=>{
@@ -45,7 +45,7 @@ onmousemove=e=>{
  swayX=clamp(swayX+x,-.22,.22);swayY=clamp(swayY+y,-.22,.22)
 };
 canvas.onmousedown=e=>{
- if(mode!=='playing')return;
+ if(mode!=='playing'||touchMode)return;
  if(document.pointerLockElement!==canvas){canvas.requestPointerLock()?.catch(()=>{});return}
  if(e.button===0){shooting=true;fire()}if(e.button===2)aim=true
 };
@@ -81,7 +81,7 @@ function blocked(p,r,skip){
  }return false
 }
 function move(dt){
- let f=+!!keys.KeyW-!!keys.KeyS,s=+!!keys.KeyD-!!keys.KeyA;
+ let f=touchMode?touchAxis.y:+!!keys.KeyW-!!keys.KeyS,s=touchMode?touchAxis.x:+!!keys.KeyD-!!keys.KeyA;
  if(ride){
  let c=ride;
  c.speed=smooth(c.speed,f*(c.tank?9:14),f?1.91:3.74,dt);
@@ -95,7 +95,7 @@ function move(dt){
  crouch=smooth(crouch,+(keys.ControlLeft||keys.ControlRight||false),13,dt);
  let run=(keys.ShiftLeft||keys.ShiftRight)&&!aim&&f>0&&!shooting;
  let speed=(run?7.73:4.66)*(1-crouch*.48)*(1-ads*.41);
- let v=V(s,0,-f).normalize().applyAxisAngle(up,yaw).multiplyScalar(speed);
+ let v=V(s,0,-f).normalize().multiplyScalar(touchMode?Math.min(1,Math.hypot(s,f)):1).applyAxisAngle(up,yaw).multiplyScalar(speed);
  for(let k of ['x','z']){
  velocity[k]=smooth(velocity[k],v[k],grounded?16:5,dt);
  let last=player[k];player[k]+=velocity[k]*dt;
@@ -222,7 +222,7 @@ function missions(dt){
 }
 let actor;
 function beginEnding(){
- mode='ending';release();ending=0;$hud.hidden=true;$('film').hidden=false;$('shade').style.opacity=0;
+ mode='ending';updateTouchUI();release();ending=0;$hud.hidden=true;$('film').hidden=false;$('shade').style.opacity=0;
  scene.fog=new T.FogExp2(0xb79c91,.012);scene.environmentIntensity=.59;sun.intensity=2.72;hemi.intensity=1.13;
  const roof=group(world);
  box(roof,darkStone,0,19,-61,45,2,38);
@@ -296,5 +296,6 @@ function loop(now){
 }
 build(0);for(let j=0;j<78;j++){time+=.08;cam.position.set(-2,1,1);animateFX()}
 language();show('menu');$('play').disabled=false;requestAnimationFrame(loop);
+
 
 

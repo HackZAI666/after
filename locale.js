@@ -18,7 +18,7 @@ function radio(s){
  spoken?.pause();spoken=new Audio('ru'+n+'.wav');spoken.volume=$('volume').value/100;spoken.play().catch(()=>{})
 }
 function language(){
- document.documentElement.lang=english?'en':'zh-CN';document.title=english?'After Rain':'余烬 · AFTER RAIN';
+ if(typeof touchPanel!=='undefined')updateTouchLabels();document.documentElement.lang=english?'en':'zh-CN';document.title=english?'After Rain':'余烬 · AFTER RAIN';
  $('language').value=english?'en':'zh';
  let items=['North Bank Campaign  /  1948','Options & Controls','Restart campaign','Options & Controls','Graphics','Mouse sensitivity','Camera shake','Motion blur','FPS counter','Effects','Ambience','Engine','Ear ringing','Low','Medium','High','Ultra','Back'];
  let selectors=['#eyebrow','#options','#restart','#settings h2','#settings label:not(.lang)','#quality option','#back'];
@@ -31,4 +31,5 @@ $('language').onchange=()=>{
  language();show(mode);$('options').click()
 };
 $('volume').addEventListener('input',()=>{if(spoken)spoken.volume=$('volume').value/100});
+
 
