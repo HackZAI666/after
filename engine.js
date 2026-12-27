@@ -72,14 +72,14 @@ gl_FragColor.rgb+=(hash(gl_FragCoord.xy+fract(t)*300.)-.5)*.029;
 }`);finalPass.toneMapped=true;
 function resize(){
  quality=$('quality').selectedIndex;common.quality.value=quality;
- const sc=Math.min(devicePixelRatio,1.3)*[.53,.69,1,1.12][quality],w=Math.floor(innerWidth*sc),h=Math.floor(innerHeight*sc);
+ const sc=Math.min(devicePixelRatio,1.3)*[.53,.69,1,1.12][quality],w=Math.max(1,Math.floor(canvas.clientWidth*sc)),h=Math.max(1,Math.floor(canvas.clientHeight*sc));
  renderer.setSize(w,h,false);frame.setSize(w,h);output.setSize(w,h);common.px.value.set(1/w,1/h);
  cam.aspect=handsCam.aspect=w/h;cam.updateProjectionMatrix();handsCam.updateProjectionMatrix();
  renderer.shadowMap.enabled=quality>0;const n=[512,1024,2048,3072][quality];if(n!==sun.shadow.mapSize.x){sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(n,n)}
 }
 const gl=renderer.getContext(),gpuInfo=gl.getExtension('WEBGL_debug_renderer_info');
 if(gpuInfo&&/Intel|SwiftShader|Mali/i.test(gl.getParameter(gpuInfo.UNMASKED_RENDERER_WEBGL)))$('quality').selectedIndex=1;
-onresize=resize;$('quality').onchange=resize;resize();
+onresize=resize;new ResizeObserver(()=>resize()).observe(canvas);window.visualViewport?.addEventListener("resize",resize);$('quality').onchange=resize;resize();
 let nextShadow=0;
 function draw(showHands){
  renderer.shadowMap.autoUpdate=quality>=2;

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>余烬 · AFTER RAIN</title>
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>余烬 · AFTER RAIN</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#11171a;color:#f4f2e9;overflow:hidden;font:15px "Microsoft YaHei",sans-serif;user-select:none;--gold:#efb567}canvas,#hud,#menu,#shade,#film{position:absolute;inset:0;width:100%;height:100%}canvas{z-index:-1} [hidden]{display:none!important}
 #menu{background:linear-gradient(90deg,#080e13ed,#0c111997 28%,transparent 67%),linear-gradient(0deg,#05090d94,transparent 31%);display:flex;align-items:center;padding-left:8vw;animation:fade .5s}
@@ -11,16 +11,26 @@ footer{position:absolute;bottom:5vh;left:8vw;right:6vw;color:#ddd;display:flex;j
 #shade{pointer-events:none;background:radial-gradient(ellipse,transparent 40%,#920d03);opacity:0}#arc{position:absolute;left:50%;top:50%;width:220px;height:220px;border-top:4px solid #ff5124;border-radius:50%;mask-image:linear-gradient(black,transparent 18%);opacity:0}#sub{top:83%;text-shadow:0 2px 5px black;letter-spacing:.13em;font-size:17px;text-align:center;transition:opacity .4s}#film{border-block:10vh solid #050606;pointer-events:none}#fps{position:absolute;right:2vw;top:2vh;font:13px monospace}#error{position:absolute;top:0;background:#101418;white-space:pre-wrap} @media(max-height:640px){#settings{font-size:12px}#settings p{line-height:1.5}button{padding:7px 0}#synopsis{margin:12px 0}}
 html[lang=en] h1{font-size:clamp(42px,6.8vw,115px);letter-spacing:.035em}#settings{max-height:96vh;overflow:auto}#sub{width:86%}
 #touchUI{position:fixed;inset:0;pointer-events:none;z-index:4;touch-action:none;user-select:none}
-#touchUI button{pointer-events:auto;touch-action:none;position:absolute;display:grid;place-items:center;padding:0;gap:0;border:1px solid #ffffff65;background:#19212785;color:#fff;border-radius:50%;font:600 13px "Segoe UI",sans-serif;letter-spacing:0;text-shadow:0 1px 3px #000;min-width:42px;min-height:42px}
+#touchUI button{pointer-events:auto;touch-action:none;position:absolute;display:grid;place-items:center;padding:0;gap:0;border:1px solid #ffffff65;background:#19212785;color:#fff;border-radius:50%;font:600 13px "Segoe UI",sans-serif;letter-spacing:0;text-shadow:0 1px 3px #000;min-width:50px;min-height:50px;opacity:.76}
 #touchUI button:before{display:none}#touchUI button.active{background:#bb8849aa;border-color:#ffd291}
 #stick{position:absolute;pointer-events:auto;touch-action:none;left:max(5vw,env(safe-area-inset-left));bottom:max(7vh,env(safe-area-inset-bottom));width:clamp(94px,23vmin,160px);aspect-ratio:1;border:1px solid #ffffff50;background:#17202755;border-radius:50%;display:grid;place-items:center}
 #knob{width:42%;aspect-ratio:1;border-radius:50%;background:#e4d6b86e;border:1px solid #ffffff90;pointer-events:none}
-#touchUI .fire{right:max(4vw,env(safe-area-inset-right));bottom:24%;width:clamp(58px,13vmin,90px);aspect-ratio:1;background:#9d572b91}
+#touchUI .fire{right:max(4vw,env(safe-area-inset-right));bottom:24%;width:clamp(70px,17vmin,104px);aspect-ratio:1;background:#9d572b91}
 #touchUI .jump{right:5%;bottom:8%}#touchUI .reload{right:22%;bottom:8%}#touchUI .ads{right:23%;bottom:28%}
 #touchUI .crouch{right:37%;bottom:8%}#touchUI .run{left:29%;bottom:9%}#touchUI .use{right:5%;top:20%}#touchUI .view{right:5%;top:33%}#touchUI .pause{right:3%;top:3%}
 body.touch #health{bottom:35%;left:4%}body.touch #ammo{bottom:40%;right:16%;font-size:22px}body.touch #ammo b{font-size:30px}body.touch #health{bottom:39%}body.touch #objective{top:3%;left:3%;max-width:75%;font-size:13px}body.touch #hint{top:59%}
 body.touch #menu{padding-left:6vw}body.touch #settings{max-height:90vh;overflow:auto}
 @media(orientation:portrait){body.touch #home h1{font-size:12vw}body.touch #synopsis{max-width:80vw}body.touch #menu{background:#101820ae}#touchUI .run{left:32%;bottom:20%}}
+
+body.touch{height:100dvh;width:100vw;overflow:hidden;overscroll-behavior:none}
+body.touch canvas{position:fixed;inset:0;width:100vw;height:100dvh;display:block}
+body.touch #touchUI button{opacity:.65}
+body.touch #touchUI button.active{opacity:.92}
+body.touch #touchUI .fire{width:clamp(78px,21vmin,120px);height:auto;right:4%;bottom:23%}
+body.touch #touchUI .ads{right:27%;bottom:30%}
+body.touch #touchUI .jump{right:5%;bottom:5%}
+body.touch #touchUI .reload{right:22%;bottom:6%}
+body.touch #stick{opacity:.76}
 </style>
 <div id="hud" hidden><div id="objective"><div id="chapter"></div><div id="task"></div></div><div id="marker"></div><div id="health"><small>✚　</small><span id="hp"></span><div id="bar"><div id="life"></div></div></div><div id="ammo"></div><div id="mid"></div><div id="hit"></div><div id="hint"></div><div id="arc"></div></div>
 <div id="shade"></div><div id="film" hidden></div><div id="sub"></div>
@@ -40,4 +50,5 @@ body.touch #menu{padding-left:6vw}body.touch #settings{max-height:90vh;overflow:
 <div id="fps"></div><div id="error"></div>
 <script>window.onerror=(msg,url,line)=>document.getElementById('error').textContent=msg+' '+line</script>
 <script src="three.js"></script><script src="engine.js"></script><script src="models.js"></script><script src="world.js"></script><script src="fx.js"></script><script src="sound.js"></script><script src="locale.js"></script><script src="touch.js"></script><script src="game.js"></script><script>initTouch()</script></html>
+
 

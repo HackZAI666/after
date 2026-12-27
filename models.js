@@ -151,7 +151,7 @@ function pose(e,dt,dx,dz,angle,alert,hero=false){
  let {a,body,head,legs,arms,rifle}=e,dist=Math.hypot(dx,dz);
  let da=angle-a.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));
  a.rotation.y+=da*(1-Math.exp(-dt*10));
- e.pace=smooth(e.pace,dist/Math.max(dt,.001),10,dt);e.ready=smooth(e.ready,+alert,8,dt);
+ e.pace=smooth(e.pace,dist/Math.max(dt,.001),7,dt);e.ready=smooth(e.ready,+alert,8,dt);
  let run=clamp((e.pace-.8)/.78),walk=clamp(e.pace/.62),breath=Math.sin(time*2.9+a.id);
  e.stride+=dist/(.819+.27*run);
  e.flinch*=Math.exp(-8*dt);e.bolt*=Math.exp(-19*dt);
@@ -175,7 +175,7 @@ function pose(e,dt,dx,dz,angle,alert,hero=false){
  let target=home.clone().addScaledVector(V(dx,0,dz).normalize(),(.21+.067*run)*walk);
  l.anchor.lerpVectors(l.start,target,u*u*(3-2*u));l.anchor.y+=Math.sin(pi*u)*(.09+run*.078)
  }else l.start=null;
- if(l.anchor.distanceTo(home)>.46)l.anchor.lerp(home,.41);
+ if(l.anchor.distanceTo(home)>.46)l.anchor.lerp(home,1-Math.exp(-dt*26));
  foot.position.copy(l.anchor).sub(a.position).applyQuaternion(a.quaternion.clone().invert());
  let hip=V(s*.112,body.position.y,0),ankle=foot.position.clone().add(V(0,.108,0)),axis=ankle.clone().sub(hip);
  let bend=V(0,0,-1).projectOnPlane(axis).normalize(),knee=hip.clone().lerp(ankle,.5).addScaledVector(bend,Math.sqrt(Math.max(.001,.423**2-axis.lengthSq()*.25)));
