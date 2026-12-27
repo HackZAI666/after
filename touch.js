@@ -10,7 +10,7 @@ function resetTouch(){
 }
 function updateTouchUI(){
  if(!touchPanel)return;
- touchPanel.hidden=!touchMode||mode!=='playing';
+ touchPanel.hidden=!touchMode||mode!=='playing';const scope=touchPanel.querySelector('.ads');if(scope)scope.hidden=!showAim.checked;
  if(touchPanel.hidden)resetTouch();
 }
 function initTouch(){
@@ -22,7 +22,7 @@ function initTouch(){
  const pad=$('lookPad'),stick=$('stick'),knob=$('knob');
  pad.onpointerdown=e=>{if(lookId!==null)return;lookId=e.pointerId;lookX=e.clientX;lookY=e.clientY;pad.setPointerCapture(e.pointerId);e.preventDefault()};
  pad.onpointermove=e=>{if(e.pointerId!==lookId||mode!=='playing')return;
- let k=.0046*(+$('sens').value/75)*(1-.39*ads)*(shooting?.62:1),x=(e.clientX-lookX)*k,y=(e.clientY-lookY)*k;
+ let k=.0062*(+$('sens').value/75)*(1-.39*ads)*(shooting?.62:1),x=(e.clientX-lookX)*k,y=(e.clientY-lookY)*k;
  yaw-=x;pitch=clamp(pitch-y,-1.36,1.32);swayX=clamp(swayX+x,-.22,.22);swayY=clamp(swayY+y,-.22,.22);
  lookX=e.clientX;lookY=e.clientY};
  pad.onlostpointercapture=e=>{if(e.pointerId===lookId)lookId=null};
@@ -43,16 +43,18 @@ function initTouch(){
  };
  b.onlostpointercapture=e=>{b.classList.remove('active');if(continuous){held.delete(e.pointerId);fn(false)}};
  }
- button('fire','Fire','射击',v=>{shooting=v;if(v)fire()},true);
+ button('fire','Hip fire','腰射',v=>{shooting=v;if(v)fire()},true);
  const fireButton=touchPanel.querySelector('.fire');let fx=0,fy=0;
  fireButton.addEventListener('pointerdown',e=>{fx=e.clientX;fy=e.clientY});
  fireButton.addEventListener('pointermove',e=>{
  if(!held.has(e.pointerId)||mode!=='playing')return;
- let k=.0046*.62*(+$('sens').value/75)*(1-.39*ads),x=(e.clientX-fx)*k,y=(e.clientY-fy)*k;
+ let k=.0062*.62*(+$('sens').value/75)*(1-.39*ads),x=(e.clientX-fx)*k,y=(e.clientY-fy)*k;
  yaw-=x;pitch=clamp(pitch-y,-1.36,1.32);swayX=clamp(swayX+x,-.22,.22);swayY=clamp(swayY+y,-.22,.22);
  fx=e.clientX;fy=e.clientY
  });
+ button('quick','Quick fire','一键开火',()=>fire());
  button('ads','Aim','瞄准',v=>aim=v,true);
+ touchPanel.querySelector('.ads').hidden=!$('showAim').checked;
  button('jump','Jump','跳跃',()=>{if(grounded&&!ride){velocity.y=5.4;grounded=false}});
  button('reload','Reload','换弹',()=>reload());
  button('crouch','Crouch','下蹲',v=>keys.ControlLeft=v,true);
@@ -67,6 +69,7 @@ function updateTouchLabels(){
 }
 addEventListener('blur',()=>{if(touchMode)resetTouch()});
 addEventListener('visibilitychange',()=>{if(document.hidden&&touchMode)resetTouch()});
+
 
 
 

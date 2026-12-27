@@ -31,11 +31,17 @@ body.touch #touchUI .ads{right:27%;bottom:30%}
 body.touch #touchUI .jump{right:5%;bottom:5%}
 body.touch #touchUI .reload{right:22%;bottom:6%}
 body.touch #stick{opacity:.76}
+
+#touchUI .quick{right:4%;bottom:48%;width:clamp(62px,16vmin,90px);aspect-ratio:1;background:#875b3999}
+#touchUI .fire{bottom:22%}
+#touchUI .ads{right:25%;bottom:46%}
+#touchUI .view{right:16%;top:3%}#touchUI button[hidden]{display:none!important}
 </style>
 <div id="hud" hidden><div id="objective"><div id="chapter"></div><div id="task"></div></div><div id="marker"></div><div id="health"><small>✚　</small><span id="hp"></span><div id="bar"><div id="life"></div></div></div><div id="ammo"></div><div id="mid"></div><div id="hit"></div><div id="hint"></div><div id="arc"></div></div>
 <div id="shade"></div><div id="film" hidden></div><div id="sub"></div>
 <div id="menu"><div id="home"><div id="eyebrow">北岸战役　 /　 1948</div><h1 id="title">余烬</h1><div id="english">AFTER RAIN</div><div id="synopsis">暴雨停了。穿过灰港，夺回议事厅。</div><button id="play" disabled>正在整备</button><button id="options">选项与操作</button><button id="restart" hidden>重新开始战役</button></div>
 <div id="settings" hidden><h2>选项与操作</h2><label class="lang">Language / 语言<select id="language"><option value="en">English</option><option value="zh">简体中文</option></select></label>
+<label class="lang"><span id="aimLabel">显示手机开镜按钮</span><input type="checkbox" id="showAim"></label>
 <label>画质<select id="quality"><option>低</option><option>中</option><option selected>高</option><option>极致</option></select></label>
 <label>鼠标速度<input type="range" min="15" max="190" value="75" id="sens"></label>
 <label>镜头震动<input type="range" value="55" id="shake"></label>
@@ -50,5 +56,6 @@ body.touch #stick{opacity:.76}
 <div id="fps"></div><div id="error"></div>
 <script>window.onerror=(msg,url,line)=>document.getElementById('error').textContent=msg+' '+line</script>
 <script src="three.js"></script><script src="engine.js"></script><script src="models.js"></script><script src="world.js"></script><script src="fx.js"></script><script src="sound.js"></script><script src="locale.js"></script><script src="touch.js"></script><script src="game.js"></script><script>initTouch()</script></html>
+
 
 
